@@ -8,9 +8,26 @@ CREATE TABLE user_entries (
 );
 
 CREATE TABLE erp_registrations (
-    id VARCHAR(255) PRIMARY KEY,
+    id UUID PRIMARY KEY,
     username VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL,
     status VARCHAR(50) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE image (
+    object_key VARCHAR(255) PRIMARY KEY,
+    status VARCHAR(50) NOT NULL,
+    upload_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    upload_by UUID NOT NULL,
+    update_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE image_log (
+    idx SERIAL PRIMARY KEY,
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    request_id UUID NOT NULL,
+    request_user UUID NOT NULL,
+    object_key VARCHAR(255) NOT NULL,
+    status VARCHAR(255) NOT NULL
 );

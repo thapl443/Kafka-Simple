@@ -1,0 +1,13 @@
+<p-dialog
+    [visible]="loading()"
+    [modal]="true"
+    [closable]="false"
+    [draggable]="false"
+    [resizable]="false"
+    [showHeader]="false"
+>
+    <div class="flex flex-col items-center gap-4">
+        <p-progressSpinner />
+        <span>Uploading image...</span>
+    </div>
+</p-dialog>

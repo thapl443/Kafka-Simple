@@ -43,6 +43,7 @@ func (c *Consumer) startWorker1(ctx context.Context, wg *sync.WaitGroup) {
 
 	for {
 		m, err := reader.ReadMessage(ctx)
+
 		if err != nil {
 			if ctx.Err() != nil {
 				log.Println("Worker 1: Context canceled, shutting down...")

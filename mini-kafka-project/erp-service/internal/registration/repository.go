@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -21,7 +22,7 @@ func NewRepository(db *gorm.DB) Repository {
 
 // ErpRegistration mapped to the database schema
 type ErpRegistration struct {
-	ID        string    `gorm:"primaryKey;column:id"`
+	ID        uuid.UUID `gorm:"type:uuid;primaryKey;column:id"`
 	Username  string    `gorm:"column:username"`
 	Email     string    `gorm:"column:email"`
 	Status    string    `gorm:"column:status"`
@@ -30,11 +31,12 @@ type ErpRegistration struct {
 
 func (r *repository) SaveRegistration(ctx context.Context, reg RegistrationResult) error {
 	dbReg := ErpRegistration{
-		ID:        reg.ID,
+		ID:        uuid.New(),
 		Username:  reg.Username,
 		Email:     reg.Email,
 		Status:    reg.Status,
 		CreatedAt: reg.CreatedAt,
 	}
+
 	return r.db.WithContext(ctx).Create(&dbReg).Error
 }
