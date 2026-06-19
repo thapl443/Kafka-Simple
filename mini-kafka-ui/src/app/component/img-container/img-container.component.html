@@ -1,0 +1,60 @@
+<table class="text-black w-full border-collapse border border-[#34d399] mt-[1em] border-2">
+    <thead>
+        <tr class=" border-collapse border border-[#34d399] bg-[#34d399]">
+            <th class="pt-[0.5em] pb-[0.5em] w-[5%] border-collapse border border-[#34d399]">
+                #
+            </th>
+            <th class="w-[25%] border-collapse border border-[#34d399]">
+                File Name
+            </th>
+            <th class="w-[15%] border-collapse border border-[#34d399]">
+                Status
+            </th>
+            <th class="w-[25%] border-collapse border border-[#34d399]">
+                Create At
+            </th>
+            <th class="w-[25%] border-collapse border border-[#34d399]">
+                Last Update
+            </th>
+            <th class="w-[5%] border-collapse border border-[#34d399]">
+                Preview
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @for(imgMetaData of ImgMetaDatas; track imgMetaData;let i = $index){
+        <tr [id]="imgMetaData" class="pt-[0.5em] pb-[0.5em]">
+            <td class=" pt-[0.5em] pb-[0.5em] border-collapse border border-[#34d399]">
+                {{i}}
+            </td>
+            <td class="border-collapse border border-[#34d399]">
+                {{imgMetaData.name}}
+            </td>
+            <td class="border-collapse border border-[#34d399]">
+                <i class="pi pi-circle-fill" [ngStyle]="{
+                    'color': imgMetaData.status === 'Fail'       ? '#ff0000' :
+                            imgMetaData.status === 'Processing' ? '#ffd700' :
+                            imgMetaData.status === 'Success'    ? '#00ff00' : 'gray'
+                }"></i>
+                {{imgMetaData.status}}
+            </td>
+            <td class="border-collapse border border-[#34d399]">
+                {{imgMetaData.createdAt}}
+            </td>
+            <td class="border-collapse border border-[#34d399]">
+                {{imgMetaData.lastUpdate}}
+            </td>
+            <td class="border-collapse border border-[#34d399]">
+                @if (imgMetaData.status === "Success") {
+                <span class="pi pi-eye cursor-pointer text-[#34d399]"
+                    (click)="onPreview(imgMetaData.id,imgMetaData.name)"></span>
+                } @else if (imgMetaData.status === "Processing") {
+                <span class="pi pi-spin pi-spinner cursor-default text-[#ffd700]"></span>
+                } @else {
+                    <span class="pi pi-refresh cursor-pointer text-[#ff0000]" (click)="reloadFail(imgMetaData.id, imgMetaData.name)"></span>
+                }
+            </td>
+        </tr>
+        }
+    </tbody>
+</table>
