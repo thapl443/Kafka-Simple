@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 type UseCase interface {
@@ -28,7 +30,7 @@ func (u *useCase) Register(ctx context.Context, dto RegisterDTO) (RegistrationRe
 	}
 
 	result := RegistrationResult{
-		ID:        "reg-mock-12345",
+		ID:        uuid.New(),
 		Username:  dto.Username,
 		Email:     dto.Email,
 		Status:    "SUCCESS",

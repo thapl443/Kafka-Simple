@@ -1,0 +1,7 @@
+
+<main>
+    <loading [loading]="loading"/>
+    <preview-dialog [preview] = "preview" [imgUrl] = "imgUrl" (previewChange)="preview = $event"/>
+    <f-insert (loadingStart)="showLoading(1)" (loadingEnd)="hideLoading(1)" (reloadData)="reload()"/>
+    <img-container (loadingStart)="showLoading(0)" (loadingEnd)="hideLoading(0)" (previewImage)="showPreview($event)"/>
+</main>

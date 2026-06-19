@@ -1,6 +1,8 @@
 package registration
 
 import (
+	"fmt"
+
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -18,6 +20,9 @@ func NewHTTPHandler(app *fiber.App, uc UseCase) {
 
 func (h *HTTPHandler) Register(c *fiber.Ctx) error {
 	var dto RegisterDTO
+
+	fmt.Println("Found Request")
+
 	if err := c.BodyParser(&dto); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "invalid request body",
