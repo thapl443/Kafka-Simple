@@ -1,0 +1,64 @@
+name: Build Log-Service Image
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "mini-kafka-project/log-service/**"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+
+      - name: Login Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+
+      - name: Build image
+        run: |
+          docker build \
+            -t ophkmh/kafka-mini-project-log-service:${{ github.sha }} \
+            mini-kafka-project/log-service
+
+
+      - name: Push image
+        run: |
+          docker push ophkmh/kafka-mini-project-log-service:${{ github.sha }}
+
+
+      - name: Checkout deploy repo
+        uses: actions/checkout@v4
+        with:
+          repository: ohm-pkh/kafka-mini-project-argocd
+          token: ${{ secrets.GH_TOKEN }}
+          path: argocd
+
+
+      - name: Update image tag
+        run: |
+          cd argocd/applications/apps/log-service
+
+          sed -i \
+          "s/tag:.*/tag: \"${{ github.sha }}\"/" \
+          values.yaml
+
+
+      - name: Commit change
+        run: |
+          cd argocd
+
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+
+          git add .
+          git commit -m "update log-service image tag ${{ github.sha }}"
+          git push
