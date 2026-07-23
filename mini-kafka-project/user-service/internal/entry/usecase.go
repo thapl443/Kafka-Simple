@@ -3,6 +3,7 @@ package entry
 import (
 	"context"
 	"log"
+	"os"
 
 	"github.com/google/uuid"
 )
@@ -32,7 +33,8 @@ func NewUseCase(p MessagePublisher, r Repository) UseCase {
 func (u *useCase) ProcessEntry(ctx context.Context, dto EntryRequestDTO) (EntryResult, error) {
 	requestID := uuid.New().String()
 	tid := "TID-" + uuid.New().String()
-	webhookURL := "http://localhost:8080/api/v1/users/callback/entry-floor"
+	baseUrl := os.Getenv("ERP_BASE_URL")
+	webhookURL := baseUrl + "/api/v1/users/callback/entry-floor"
 
 	// 1. Save initial request to DB
 	err := u.repo.SaveEntry(ctx, EntryResult{

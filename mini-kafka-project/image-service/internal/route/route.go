@@ -13,7 +13,22 @@ import (
 func Route(app *fiber.App, Handler handler.ImgHandler) {
 	api := app.Group("api/v1/img")
 
-	api.Get("/heathCheck", func(c fiber.Ctx) error {
+	app.Get("/ready", func(c fiber.Ctx) error {
+		util.DoLog("Heath Check Request", "INFO")
+		now := time.Now()
+		data := dto.HCRes{
+			Message: "Hello World!",
+		}
+
+		res := dto.Res{
+			Timestamp: now,
+			Status:    "Success",
+			Data:      data,
+		}
+		return c.Status(http.StatusOK).JSON(res)
+	})
+
+	app.Get("/healthz", func(c fiber.Ctx) error {
 		util.DoLog("Heath Check Request", "INFO")
 		now := time.Now()
 		data := dto.HCRes{

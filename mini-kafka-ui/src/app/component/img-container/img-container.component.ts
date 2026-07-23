@@ -62,7 +62,7 @@ export class ImgCont implements AfterViewInit{
 
     getData(){
         const UID = localStorage.getItem('UID')??"unknow"
-        this.api.get<Res<metaData[]>>('http://127.0.0.1:8083/api/v1/img/meta/'+UID).subscribe(
+        this.api.get<Res<metaData[]>>('/api/v1/img/meta/'+UID).subscribe(
             {
                 next: (res)=>{
                     this.ImgMetaDatas = res.data;
@@ -95,7 +95,7 @@ export class ImgCont implements AfterViewInit{
             objectId:id,
             objectName: name,
         }
-        this.api.put<Res<failRetry>>('http://127.0.0.1:8083/api/v1/img/failRetry', payload).subscribe(
+        this.api.put<Res<failRetry>>('/api/v1/img/failRetry', payload).subscribe(
             {
                 next: (res)=>{
                     this.ImgMetaDatas.forEach((IMD)=>{
@@ -124,7 +124,7 @@ export class ImgCont implements AfterViewInit{
             objectId: id,
             objectName: name,
         }
-        this.api.post<Res<URLdata>>('http://127.0.0.1:8083/api/v1/img/preview', payload).subscribe(
+        this.api.post<Res<URLdata>>('/api/v1/img/preview', payload).subscribe(
             {
                 next: (res)=>{
                     this.loadingEnd.emit();

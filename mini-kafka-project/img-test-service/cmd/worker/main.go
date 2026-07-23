@@ -7,8 +7,10 @@ import (
 	"img-test-service/internal/service"
 	"img-test-service/internal/storage"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"sync"
 	"syscall"
 
@@ -19,13 +21,35 @@ import (
 	"github.com/joho/godotenv"
 )
 
-func main() {
-	err := godotenv.Load()
+func startHealthServer() {
+	mux := http.NewServeMux()
 
-	if err != nil {
-		log.Fatal("Error loading .env file")
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+
+	mux.HandleFunc("/ready", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
 	}
 
+	go func() {
+		log.Printf("health server listening on :%s", port)
+		if err := http.ListenAndServe(":"+port, mux); err != nil {
+			log.Fatal(err)
+		}
+	}()
+}
+
+func main() {
+	if err := godotenv.Load(); err != nil {
+		log.Println(".env not found, using environment variables")
+	}
+	go startHealthServer()
 	cfg, err := config.LoadDefaultConfig(
 		context.Background(),
 		config.WithRegion("us-east-1"),
@@ -46,18 +70,21 @@ func main() {
 		cfg,
 		func(o *s3.Options) {
 			o.BaseEndpoint = aws.String(
-				"http://localhost:9090",
+				os.Getenv("STORAGE_ENDPOINT"),
 			)
 			o.UsePathStyle = true
 		},
 	)
 
 	store := storage.NewStorage(
-		"test-bucket",
+		os.Getenv("STORAGE_BUCKET"),
 		s3Client,
 	)
 
-	broker := []string{"localhost:9092"}
+	broker := strings.Split(
+		os.Getenv("KAFKA_BROKERS"),
+		",",
+	)
 
 	logProducer := producer.NewKafkaProducer(broker, "log-img-request")
 	testProducer := producer.NewKafkaProducer(broker, "img-test-result")

@@ -5,7 +5,6 @@ import { MessageService } from "primeng/api";
 import { FileUploadHandlerEvent } from 'primeng/fileupload';
 import { ApiService } from "../../injection/api";
 
-const BASE_URL = 'http://127.0.0.1:8083'
 
 interface UploadEvent {
     userId: string;
@@ -62,7 +61,7 @@ export class InsertFile {
         };
 
         console.log("Presigned init ...")
-        this.api.post<Res<presignRequest>>('http://127.0.0.1:8083/api/v1/img/presign', payload)
+        this.api.post<Res<presignRequest>>('/api/v1/img/presign', payload)
             .subscribe(
                 {
                     next: (res) => {
@@ -77,7 +76,7 @@ export class InsertFile {
 
                                     console.log("checkPayload ===> ", checkPayload)
                                     console.log("objectKey ===> ", res.data.objectKey)
-                                    this.api.put<Res<normalRes>>('http://127.0.0.1:8083/api/v1/img/uploaded', checkPayload).subscribe({
+                                    this.api.put<Res<normalRes>>('/api/v1/img/uploaded', checkPayload).subscribe({
                                         next: (final) => {
                                             console.log(final.data.message)
                                             console.log("waiting ...")
@@ -99,7 +98,7 @@ export class InsertFile {
 
                                     console.log("checkPayload ===> ", checkPayload)
                                     console.log("objectKey ===> ", res.data.objectKey)
-                                    this.api.put<Res<normalRes>>('http://127.0.0.1:8083/api/v1/img/failStorage', checkPayload).subscribe({
+                                    this.api.put<Res<normalRes>>('/api/v1/img/failStorage', checkPayload).subscribe({
                                         next: (final) => {
                                             console.log(final.data.message)
                                             console.log("waiting ...")
