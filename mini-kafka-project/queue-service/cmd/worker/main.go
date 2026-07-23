@@ -5,15 +5,22 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 	"sync"
 	"syscall"
 
 	"queue-service/internal/erpworker"
+
+	"github.com/joho/godotenv"
 )
 
 func main() {
-	brokers := []string{"localhost:9092"}
-	erpBaseURL := "http://localhost:8081" // Assuming erp-service runs here
+	_ = godotenv.Load()
+	brokers := strings.Split(
+		os.Getenv("KAFKA_BROKERS"),
+		",",
+	)
+	erpBaseURL := os.Getenv("ERP_URL") // Assuming erp-service runs here
 
 	// 1. Initialize Infrastructure (Kafka Producer + HTTP Clients)
 	producer := erpworker.NewKafkaProducer(brokers)
@@ -43,7 +50,7 @@ func main() {
 	<-sigChan
 
 	log.Println("Shutting down queue-service workers...")
-	cancel()   // Tell contexts to cancel
-	wg.Wait()  // Wait for workers to finish current message
+	cancel()  // Tell contexts to cancel
+	wg.Wait() // Wait for workers to finish current message
 	log.Println("Shutdown complete.")
 }

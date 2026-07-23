@@ -1,35 +1,42 @@
 package main
 
 import (
+	"erp-service/internal/registration"
+	"fmt"
 	"log"
+	"os"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/joho/godotenv"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
-
-	// Replace with actual module path from go.mod
-	"erp-service/internal/registration"
 )
 
 func main() {
+	_ = godotenv.Load()
+
 	app := fiber.New()
 
-	// Initialize Database Connection
-	dsn := "host=localhost user=user password=password dbname=minikafka port=5433 sslmode=disable"
+	dsn := fmt.Sprintf(
+		"host=%s user=%s password=%s dbname=%s port=%s sslmode=disable",
+		os.Getenv("DB_HOST"),
+		os.Getenv("DB_USER"),
+		os.Getenv("DB_PASSWORD"),
+		os.Getenv("DB_NAME"),
+		os.Getenv("DB_PORT"),
+	)
+
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
 
-	// Initialize Infrastructure
 	repo := registration.NewRepository(db)
 
-	// Initialize UseCase
 	regUseCase := registration.NewUseCase(repo)
 
-	// Initialize Delivery
 	registration.NewHTTPHandler(app, regUseCase)
-
-	log.Println("Starting erp-service on :8081...")
-	log.Fatal(app.Listen(":8081"))
+	port := os.Getenv("PORT")
+	log.Printf("Starting erp-service on :%s...\n", port)
+	log.Fatal(app.Listen(":" + port))
 }

@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "mini-kafka-ui": {
+    "mini-kafka": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -62,6 +62,9 @@
             "development": {
               "buildTarget": "mini-kafka-ui:build:development"
             }
+          },
+          "options": {
+            "proxyConfig": "proxy.conf.json"
           },
           "defaultConfiguration": "development"
         },

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"image-service/internal/esp/consumer"
 	"image-service/internal/esp/producer"
 	"image-service/internal/handler"
@@ -12,6 +13,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 	"sync"
 	"syscall"
 
@@ -27,14 +29,21 @@ import (
 )
 
 func main() {
-	err := godotenv.Load()
 
-	if err != nil {
-		log.Fatal("Error loading .env file")
+	if err := godotenv.Load(); err != nil {
+		log.Println(".env not found, using environment variables")
 	}
 
 	// Initialize Database Connection
-	dsn := "host=localhost user=user password=password dbname=minikafka port=5433 sslmode=disable"
+
+	dsn := fmt.Sprintf(
+		"host=%s user=%s password=%s dbname=%s port=%s sslmode=disable",
+		os.Getenv("DB_HOST"),
+		os.Getenv("DB_USER"),
+		os.Getenv("DB_PASSWORD"),
+		os.Getenv("DB_NAME"),
+		os.Getenv("DB_PORT"),
+	)
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
@@ -63,18 +72,21 @@ func main() {
 		cfg,
 		func(o *s3.Options) {
 			o.BaseEndpoint = aws.String(
-				"http://localhost:9090",
+				os.Getenv("STORAGE_ENDPOINT"),
 			)
 			o.UsePathStyle = true
 		},
 	)
 
 	store := storage.NewStorage(
-		"test-bucket",
+		os.Getenv("STORAGE_BUCKET"),
 		s3Client,
 	)
 
-	broker := []string{"localhost:9092"}
+	broker := strings.Split(
+		os.Getenv("KAFKA_BROKERS"),
+		",",
+	)
 
 	logProducer := producer.NewKafkaProducer(broker, "log-img-request")
 	testProducer := producer.NewKafkaProducer(broker, "test-img-request")
@@ -97,9 +109,9 @@ func main() {
 	handler := handler.Init(service)
 
 	route.Route(app, handler)
-
-	log.Println("Starting user-service on :8080...")
-	log.Fatal(app.Listen(":8083"))
+	port := os.Getenv("PORT")
+	log.Printf("Starting image-service on :%s...\n", port)
+	log.Fatal(app.Listen(":" + port))
 
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
