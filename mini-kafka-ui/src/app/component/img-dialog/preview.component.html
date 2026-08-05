@@ -1,0 +1,17 @@
+<p-dialog
+    [visible]="preview()"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [showHeader]="true"
+    (onHide)="close()"
+    [header] = "'Preview'"
+    [styleClass]="'dialog'"
+>
+
+    <div class="flex flex-col items-center gap-4]">
+        <img [src]="imgUrl()" alt="preview">
+    </div>
+
+</p-dialog>
